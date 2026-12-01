@@ -30,6 +30,32 @@ from modules.planner import (
 from modules.storage import load_data, save_data
 
 st.set_page_config(page_title="个人健康管理工作台", page_icon="💪", layout="wide")
+
+
+def check_password():
+    """云端部署时设置了 APP_PASSWORD 就要求输入密码，本地不设置则直接进入。"""
+    try:
+        expected = st.secrets.get("APP_PASSWORD")
+    except Exception:
+        expected = None
+    if not expected:
+        return True
+    if st.session_state.get("auth_ok"):
+        return True
+    st.title("🔒 个人健康管理工作台")
+    pwd = st.text_input("请输入访问密码", type="password")
+    if pwd:
+        if pwd == expected:
+            st.session_state.auth_ok = True
+            st.rerun()
+        else:
+            st.error("密码错误，请重试")
+    return False
+
+
+if not check_password():
+    st.stop()
+
 st.title("💪 个人健康管理工作台")
 
 data = load_data()
